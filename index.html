@@ -1,0 +1,194 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>קליטת עובדים</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#183b35;font:16px Arial,sans-serif}main{max-width:600px;margin:auto;padding:20px}header{display:flex;gap:12px;align-items:center;margin-bottom:24px}header b{background:#176b58;color:white;border-radius:12px;padding:13px}small{color:#60746e}section{background:white;border:1px solid #d9e3df;border-radius:16px;padding:20px}h1{font-size:26px}h2{font-size:21px}p{line-height:1.8}input,textarea,button{font:inherit}input,textarea{width:100%;padding:14px;border:1px solid #bacbc5;border-radius:9px}button{width:100%;padding:14px;border:0;border-radius:10px;background:#176b58;color:white;font-weight:bold;margin-top:12px}button:disabled{opacity:.4}.minor{background:#e9f1ee;color:#185846}canvas{width:100%;height:170px;display:block;touch-action:none;user-select:none;background:#fff;border:2px dashed #90aaa0;border-radius:10px}article{border:1px solid #d5dfdb;padding:16px;margin:18px 0;border-radius:6px}.row{display:flex;justify-content:space-between;align-items:center}.bar{height:6px;background:#dee8e4;border-radius:8px;overflow:hidden}.bar i{display:block;background:#176b58;height:100%}.file{padding:14px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.error{color:#b73927}.wa{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:10px;background:#1f8f4e;color:#fff;font-weight:bold;margin-top:12px}details{margin:16px 0}summary{cursor:pointer;padding:8px 0;color:#185846}.sig{display:block;width:60%;max-width:280px;margin-top:8px;border-bottom:1px solid #90aaa0}
+</style><main><header><b>✓</b><div><strong>מרכז סיעוד ותיקים</strong><br><small>קליטת עובדים · גרסת הדגמה</small></div></header><div id="app"><section>כדי להפעיל את החתימה, פתח את הקובץ בדפדפן שתומך ב־JavaScript.</section></div></main><script>
+const SHARE_URL='https://baruch2207.github.io/-/';
+let waNumber='';
+const app=document.querySelector('#app');const saver=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
+let number='',step=0,records=[],docs=[['התחייבות לשמירת סודיות','אני מתחייב לשמור על סודיות המידע במסגרת עבודתי ולהקפיד על פרטיות הדיירים והעובדים.'],['אישור קבלת נהלי עבודה','אני מאשר שקראתי את נהלי העבודה ומתחייב לפעול בהתאם להנחיות המוסד.'],['בטיחות בעבודה','אני מתחייב להקפיד על כללי הבטיחות ולדווח לממונה על מפגעים ואירועים חריגים.'],['שמירה על פרטיות הדיירים','אני מתחייב לשמור על כבודם ופרטיותם של הדיירים ולהקפיד על כללי המוסד בנוגע לצילום ולהעברת מידע.'],['קבלת הנחיות למניעת זיהומים','אני מאשר שקיבלתי את הנחיות המוסד למניעת זיהומים וידוע לי למי לפנות בשאלות.']];
+function el(id){return document.getElementById(id)}function scrollToDocumentStart(){window.scrollTo(0,0)}
+function normalizeWa(v){v=String(v).replace(/\D/g,'');return v.startsWith('0')?'972'+v.slice(1):v}
+/* ---------- signature strokes: drawing + packing into the link ---------- */
+function drawStrokes(ctx,strokes){ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#173259';
+  for(const s of strokes){let x=s[0],y=s[1];ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fill();ctx.beginPath();ctx.moveTo(x,y);for(let i=2;i+1<s.length;i+=2){x+=s[i];y+=s[i+1];ctx.lineTo(x,y)}ctx.stroke()}}
+function signatureUrl(strokes){const c=document.createElement('canvas');c.width=1000;c.height=440;drawStrokes(c.getContext('2d'),strokes);return c.toDataURL()}
+const b64u={enc(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))}};
+async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+async function pack(obj){const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream)return 'z'+b64u.enc(await pipe(raw,new CompressionStream('deflate-raw')));return 'u'+b64u.enc(raw)}
+async function unpack(t){const kind=t[0];let raw=b64u.dec(t.slice(1));
+  if(kind==='z'){if(!window.DecompressionStream)throw new Error('old browser');raw=await pipe(raw,new DecompressionStream('deflate-raw'))}else if(kind!=='u')throw new Error('bad');
+  const p=JSON.parse(new TextDecoder().decode(raw)),str=(v,m)=>typeof v==='string'&&v.length<=m;
+  if(p?.v!==1||!/^\d{1,12}$/.test(p.n)||!Array.isArray(p.d)||!p.d.length||p.d.length>12)throw new Error('bad');
+  for(const d of p.d){if(!Array.isArray(d)||!str(d[0],64)||!str(d[1],1500)||!str(d[2],20)||!Array.isArray(d[3])||!d[3].every(s=>Array.isArray(s)&&s.length<=4000&&s.every(Number.isInteger)))throw new Error('bad')}
+  return p}
+function codeFrom(text){const m=String(text).match(/[#&?]s=([uz][A-Za-z0-9_-]+)/)||String(text).trim().match(/^([uz][A-Za-z0-9_-]{20,})$/);return m?m[1]:null}
+function baseUrl(){try{if(/^https?:$/.test(location.protocol)&&window.top===window)return location.href.split('#')[0]}catch{}return SHARE_URL}
+/* ---------- screens ---------- */
+function entry(){app.innerHTML='<section><h1>ברוכים הבאים לצוות</h1><p>יש להזין מספר עובד ולהתקדם לקריאה וחתימה על מסמכי הקליטה.</p><label for="num">מספר עובד</label><input id="num" inputmode="numeric" placeholder="1056" maxlength="12"><button id="start">התחלת תהליך</button><button class="minor" id="edit">עריכת מסמכי הדגמה</button><button class="minor" id="open">למזכירות: פתיחת מסמכים שהתקבלו</button><p class="error" id="err"></p></section>';
+  el('start').onclick=()=>{number=el('num').value.trim();if(!/^\d{1,12}$/.test(number)){el('err').textContent='יש להזין מספר עובד תקין';return}step=0;records=[];sign()};
+  el('edit').onclick=editor;el('open').onclick=paste;scrollToDocumentStart()}
+function paste(){app.innerHTML='<section><h1>פתיחת מסמכים שהתקבלו</h1><p>הדביקו כאן את ההודעה או הקישור שהעובד שלח בווטסאפ.</p><textarea id="code" rows="5" placeholder="הדבקת ההודעה"></textarea><button id="go">הצגת המסמכים</button><button class="minor" id="back">חזרה</button><p class="error" id="err"></p></section>';
+  el('back').onclick=entry;el('go').onclick=()=>{const c=codeFrom(el('code').value);if(!c){el('err').textContent='לא נמצא קישור מסמכים בטקסט שהודבק';return}view(c)};scrollToDocumentStart()}
+function sign(){app.innerHTML='<section><div class="row"><strong id="employee"></strong><small id="progress"></small></div><div class="bar"><i id="bar"></i></div><article><small id="head"></small><hr><h2 id="title"></h2><p id="body" style="white-space:pre-wrap"></p><small id="date"></small></article><div class="row"><strong>חתימת העובד</strong><small>חתימה בכתב יד</small></div><p><canvas width="1000" height="440" id="pad" aria-label="משטח חתימה"></canvas></p><button class="minor" id="clear">נקה חתימה</button><button id="next" disabled>הבא</button></section>';
+  el('employee').textContent='עובד '+number;el('progress').textContent='מסמך '+(step+1)+' מתוך '+docs.length;el('bar').style.width=(step+1)/docs.length*100+'%';el('head').textContent='מספר עובד: '+number;el('title').textContent=docs[step][0];el('body').textContent=docs[step][1];el('date').textContent=new Date().toLocaleDateString('he-IL');
+  const c=el('pad'),ctx=c.getContext('2d');let down=false,ink=false,active=null,previous=null,strokes=[],cur=null;
+  ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#173259';
+  function point(e){const r=c.getBoundingClientRect();return [Math.round((e.clientX-r.left)*c.width/r.width),Math.round((e.clientY-r.top)*c.height/r.height)]}
+  function begin(e,id){if(down)return;down=true;active=id;previous=point(e);cur=[...previous];strokes.push(cur);ctx.beginPath();ctx.arc(...previous,3,0,2*Math.PI);ctx.fill()}
+  function line(e){if(!down)return;const pt=point(e);if(Math.hypot(pt[0]-previous[0],pt[1]-previous[1])<3)return;ctx.beginPath();ctx.moveTo(...previous);ctx.lineTo(...pt);ctx.stroke();cur.push(pt[0]-previous[0],pt[1]-previous[1]);previous=pt;ink=true;el('next').disabled=false}
+  function end(){down=false;active=null}
+  if(window.PointerEvent){
+    c.onpointerdown=e=>{if(down)return;e.preventDefault();begin(e,e.pointerId);try{c.setPointerCapture(e.pointerId)}catch{}};
+    c.onpointermove=e=>{if(active!==e.pointerId)return;e.preventDefault();for(const p of e.getCoalescedEvents?.()||[])line(p);line(e)};
+    c.onpointerup=e=>{if(e.pointerId===active){line(e);end()}};
+    c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===active)end()};
+  }else{
+    c.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];begin(t,t.identifier)},{passive:false});
+    c.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===active)line(t)},{passive:false});
+    c.addEventListener('touchend',end);c.addEventListener('touchcancel',end);
+  }
+  el('clear').onclick=()=>{ctx.clearRect(0,0,c.width,c.height);strokes=[];ink=false;el('next').disabled=true};
+  el('next').onclick=()=>{if(!ink)return;records.push({title:docs[step][0],body:docs[step][1],strokes,signature:signatureUrl(strokes),date:new Date().toLocaleDateString('he-IL')});if(++step<docs.length)sign();else done()};
+  scrollToDocumentStart()}
+function createPdf(images,filename){
+  const chunks=[], offsets=[0], encoder=new TextEncoder();
+  let size=0;
+  function append(value){
+    const bytes=typeof value==='string'?encoder.encode(value):value;
+    chunks.push(bytes);size+=bytes.length;
+  }
+  function object(id,body){offsets[id]=size;append(id+' 0 obj\n');body();append('\nendobj\n')}
+  append('%PDF-1.4\n');
+  object(1,()=>append('<< /Type /Catalog /Pages 2 0 R >>'));
+  const pageIds=images.map((_,i)=>3+i*3);
+  object(2,()=>append('<< /Type /Pages /Count '+images.length+' /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] >>'));
+  images.forEach((image,i)=>{
+    const id=pageIds[i];
+    object(id,()=>append('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /PageImage '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>'));
+    object(id+1,()=>{
+      append('<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+image.length+' >>\nstream\n');
+      append(image);append('\nendstream');
+    });
+    const commands='q 595 0 0 842 0 0 cm /PageImage Do Q';
+    object(id+2,()=>append('<< /Length '+commands.length+' >>\nstream\n'+commands+'\nendstream'));
+  });
+  const xref=size;
+  append('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+  for(const offset of offsets.slice(1))append(String(offset).padStart(10,'0')+' 00000 n \n');
+  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new File(chunks,filename,{type:'application/pdf'});
+}
+async function signedFile(record,index){
+  const signature=new Image();
+  await new Promise((resolve,reject)=>{signature.onload=resolve;signature.onerror=reject;signature.src=record.signature});
+  const paper=document.createElement('canvas');paper.width=1240;paper.height=1754;
+  const brush=paper.getContext('2d');
+  brush.font='32px Arial';
+  const lines=[];
+  for(const paragraph of record.body.split('\n')){
+    let line='';
+    for(const word of paragraph.split(/\s+/)){
+      if(line && brush.measureText(line+' '+word).width>1020){lines.push(line);line=''}
+      line+=(line?' ':'')+word;
+    }
+    lines.push(line);
+  }
+  const pages=[];
+  for(let start=0;start<lines.length;start+=18){
+    brush.fillStyle='white';brush.fillRect(0,0,1240,1754);
+    brush.fillStyle='#193e35';brush.textAlign='right';brush.direction='rtl';
+    brush.font='32px Arial';brush.fillText('מרכז סיעוד ותיקים | משאבי אנוש',1140,100);
+    brush.fillText('מספר עובד: '+number,1140,158);
+    brush.fillRect(100,196,1040,2);brush.font='bold 42px Arial';brush.fillText(record.title,1140,286,1040);
+    brush.font='32px Arial';lines.slice(start,start+18).forEach((line,i)=>brush.fillText(line,1140,380+i*46,1040));
+    if(start+18>=lines.length){
+      brush.fillText('תאריך חתימה: '+record.date,1140,1300);
+      brush.fillText('חתימת העובד',1140,1370);brush.drawImage(signature,650,1390,490,216);
+    }
+    brush.font='24px Arial';brush.fillText('טופס הדגמה · עמוד '+(pages.length+1),1140,1680);
+    pages.push(Uint8Array.from(atob(paper.toDataURL('image/jpeg',.91).split(',')[1]),ch=>ch.charCodeAt(0)));
+  }
+  return createPdf(pages,number+'_'+String(index+1).padStart(2,'0')+'_'+record.title.replace(/[\\/:*?"<>|]/g,'_')+'.pdf');
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function makeZip(files,zipName){
+  const enc=new TextEncoder(),parts=[],central=[],d=new Date();let off=0;
+  const t=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),day=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){
+    const data=new Uint8Array(await f.arrayBuffer()),fn=enc.encode(f.name),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,t,true);h.setUint16(12,day,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,fn.length,true);
+    parts.push(h.buffer,fn,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(12,t,true);c.setUint16(14,day,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,fn.length,true);c.setUint32(42,off,true);
+    central.push(c.buffer,fn);off+=30+fn.length+data.length;
+  }
+  const size=central.reduce((n,x)=>n+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new File([...parts,...central,e.buffer],zipName,{type:'application/zip'});
+}
+async function offer(file,url){
+  const dl=await saver;
+  if(!dl){const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();return true}
+  try{await dl.save({filename:file.name,data:file});return true}
+  catch(err){if(err?.code!=='declined')el('summary').textContent='ההורדה נכשלה. ניתן לנסות שוב.';return false}
+}
+/* builds every PDF plus one ZIP; fills #files with single-document links */
+async function buildFiles(urls){
+  const files=[];
+  for(const [i,d] of records.entries()){
+    const file=await signedFile(d,i);files.push(file);
+    const url=URL.createObjectURL(file);urls.push(url);
+    const box=document.createElement('article'),name=document.createElement('strong'),link=document.createElement('a');
+    name.textContent=file.name;name.style.overflowWrap='anywhere';
+    link.href=url;link.download=file.name;link.textContent='הורדת PDF';link.style.display='block';link.style.padding='12px 0';
+    link.onclick=e=>{e.preventDefault();offer(file,url)};
+    box.append(name,link);el('files').append(box);
+  }
+  const zip=await makeZip(files,number+'_מסמכי_קליטה.zip'),zipUrl=URL.createObjectURL(zip);urls.push(zipUrl);
+  el('zip').disabled=false;el('zip').onclick=()=>offer(zip,zipUrl);
+}
+async function done(){
+  app.innerHTML='<section><h1>החתימה הושלמה</h1><p id="summary" role="status">מכין קישור למזכירות…</p><a id="wa" class="wa" target="_blank" rel="noopener" hidden>שליחה למזכירות בווטסאפ</a><p><small id="hint"></small></p><button class="minor" id="copy" hidden>העתקת ההודעה</button><textarea id="msg" rows="4" readonly hidden></textarea><details><summary>עותק לעובד (PDF / ZIP)</summary><button class="minor" id="zip" disabled>הורדת כל המסמכים (ZIP)</button><div id="files"></div></details><button class="minor" id="reset">סיום וניקוי העמדה</button></section>';
+  scrollToDocumentStart();
+  const urls=[];
+  el('reset').onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));records=[];number='';entry()};
+  try{
+    const code=await pack({v:1,n:number,d:records.map(r=>[r.title,r.body,r.date,r.strokes])});
+    const link=baseUrl()+'#s='+code;
+    const msg='מסמכי קליטה חתומים · עובד '+number+'\nלצפייה והורדה:\n'+link;
+    el('wa').href='https://wa.me/'+waNumber+'?text='+encodeURIComponent(msg);el('wa').hidden=false;
+    el('summary').textContent='עובד '+number+' · '+records.length+' מסמכים חתומים. לחצו על הכפתור ושלחו את ההודעה שנפתחת בווטסאפ.';
+    el('hint').textContent=waNumber?'השיחה עם המזכירות תיפתח עם הודעה מוכנה. רק ללחוץ "שלח".':'בווטסאפ בחרו את שיחת המזכירות ולחצו "שלח".';
+    el('msg').value=msg;el('copy').hidden=false;
+    el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);el('copy').textContent='ההודעה הועתקה'}catch{el('msg').hidden=false;el('msg').select()}};
+  }catch(e){el('summary').textContent='יצירת הקישור נכשלה. ניתן להוריד את המסמכים כקובץ ZIP ולשלוח אותו.'}
+  try{await buildFiles(urls)}catch(e){}
+}
+let viewSeq=0;
+async function view(code){
+  const mine=++viewSeq;
+  app.innerHTML='<section><h1>מסמכים חתומים שהתקבלו</h1><p id="summary" role="status">פותח את המסמכים…</p></section>';scrollToDocumentStart();
+  let p;try{p=await unpack(code)}catch(e){if(mine!==viewSeq)return;app.querySelector('#summary').textContent='הקישור פגום או לא שלם. בקשו מהעובד לשלוח אותו שוב.';const b=document.createElement('button');b.textContent='חזרה';b.onclick=entry;app.firstChild.append(b);return}
+  if(mine!==viewSeq)return;
+  number=p.n;records=p.d.map(([title,body,date,strokes])=>({title,body,date,strokes,signature:signatureUrl(strokes)}));
+  app.innerHTML='<section><h1>מסמכים חתומים שהתקבלו</h1><p id="summary" role="status"></p><button id="zip" disabled>הורדת כל המסמכים (ZIP)</button><div id="docs"></div><details><summary>הורדת מסמך בודד</summary><div id="files"></div></details><button class="minor" id="back">סגירה</button></section>';
+  el('summary').textContent='עובד '+number+' · '+records.length+' מסמכים חתומים.';
+  for(const r of records){const a=document.createElement('article'),h=document.createElement('h2'),b=document.createElement('p'),d=document.createElement('small'),img=document.createElement('img');
+    h.textContent=r.title;b.textContent=r.body;b.style.whiteSpace='pre-wrap';d.textContent='תאריך חתימה: '+r.date;img.src=r.signature;img.alt='חתימת העובד';img.className='sig';a.append(h,b,d,img);el('docs').append(a)}
+  const urls=[];el('back').onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));records=[];number='';try{history.replaceState(null,'',location.pathname+location.search)}catch{}entry()};
+  try{await buildFiles(urls)}catch(e){if(mine===viewSeq)el('summary').textContent+=' הפקת קובצי ה-PDF נכשלה.'}
+}
+function editor(){app.innerHTML='<section><h1>עריכת מסמכים</h1><p>השינויים חלים על ההפעלה הנוכחית.</p><label for="wanum">מספר ווטסאפ של המזכירות</label><input id="wanum" inputmode="tel" placeholder="050-0000000"><div id="fields"></div><button id="add" class="minor">הוסף מסמך</button><button id="save">שמירה</button></section>';
+  function field(d){let a=document.createElement('article'),t=document.createElement('input'),b=document.createElement('textarea');t.maxLength=64;b.maxLength=1500;t.value=d[0];b.value=d[1];b.rows=5;t.placeholder='כותרת';b.placeholder='תוכן';a.append(t,b);el('fields').append(a)}
+  el('wanum').value=waNumber;docs.forEach(field);
+  el('add').onclick=()=>{if(el('fields').children.length<12)field(['','']);else alert('אפשר לכלול עד 12 מסמכים')};
+  el('save').onclick=()=>{let arr=[...el('fields').children].map(a=>[a.querySelector('input').value.trim(),a.querySelector('textarea').value.trim()]);if(arr.every(d=>d[0]&&d[1])){docs=arr;waNumber=normalizeWa(el('wanum').value);entry()}else alert('יש למלא כותרת ותוכן לכל מסמך')};scrollToDocumentStart()}
+function route(){const c=codeFrom(location.hash);if(c)view(c);else{viewSeq++;entry()}}
+window.addEventListener('hashchange',()=>{if(codeFrom(location.hash))route()});
+route();
+</script></html>
